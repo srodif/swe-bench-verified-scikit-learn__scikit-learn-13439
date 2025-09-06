@@ -1071,3 +1071,28 @@ def test_make_pipeline_memory():
     assert pipeline.memory is None
 
     shutil.rmtree(cachedir)
+
+
+def test_pipeline_len():
+    # Test that __len__ method works correctly  
+    transf1 = Transf()
+    transf2 = Transf()
+    clf = FitParamT()
+    
+    # Test single step pipeline
+    single_pipe = Pipeline([('clf', clf)])
+    assert len(single_pipe) == 1
+    
+    # Test multi-step pipeline
+    multi_pipe = Pipeline([('transf1', transf1), ('transf2', transf2), ('clf', clf)])
+    assert len(multi_pipe) == 3
+    
+    # Test that len() enables slicing with len()
+    sub_pipe = multi_pipe[:len(multi_pipe)]
+    assert len(sub_pipe) == 3
+    assert sub_pipe.steps == multi_pipe.steps
+    
+    # Test partial slicing with len()
+    partial_pipe = multi_pipe[:len(multi_pipe)-1]
+    assert len(partial_pipe) == 2
+    assert partial_pipe.steps == multi_pipe.steps[:-1]
